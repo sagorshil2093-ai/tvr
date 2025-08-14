@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="en" id="theme-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSC HELPER portal</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for a clean interface, using Tailwind's dark: variant for dark mode */
+        .card {
+            background-color: #ffffff; /* White */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1.5rem; /* p-6 */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .dark .card {
+            background-color: #1f2937; /* Gray-800 */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
+
+    <!-- Header remains sticky for a professional feel -->
+    <header class="sticky top-0 z-50 flex justify-between items-center w-full px-4 md:px-8 py-4 bg-white border-b border-gray-200 shadow-sm dark:bg-gray-900 dark:border-gray-700 transition-colors duration-300">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-800">
+            HSC HELPER portal
+        </h1>
+        <div class="flex items-center space-x-4">
+            <!-- Theme Toggle Button -->
+            <button id="theme-toggle-btn" class="p-2 rounded-full text-gray-800 dark:text-gray-200 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition duration-300">
+                <svg id="sun-icon" class="h-6 w-6 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg id="moon-icon" class="h-6 w-6 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+            <button id="admin-login-link" class="px-6 py-2 bg-indigo-600 text-white font-bold rounded-full shadow-lg hover:bg-indigo-700 transition duration-300">
+                Admin Login
+            </button>
+        </div>
+    </header>
+    
+    <!-- Main Content Area -->
+    <div class="w-full max-w-6xl mx-auto p-4 md:p-8 space-y-8">
+        <!-- UI Container -->
+        <div id="app-container" class="space-y-8">
+            <!-- This section will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Custom Modal for Messages -->
+    <div id="message-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl max-w-sm w-full text-center space-y-4">
+            <div id="modal-content" class="text-gray-800 dark:text-gray-200 text-lg"></div>
+            <button id="modal-close-btn" class="px-6 py-2 bg-indigo-600 text-white font-bold rounded-full hover:bg-indigo-700 transition duration-300">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <!-- The actual code to handle logic -->
+    <script>
+        // A simple, in-memory "database" to store our PDFs.
+        let pdfs = [
+            { id: 1, name: 'Sample Academic Paper - Vol 1', category: 'Academic', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 2, name: 'Advanced JavaScript Concepts', category: 'Academic', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 3, name: 'Data Structures and Algorithms', category: 'Academic', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 4, name: 'Modern Physics Theories', category: 'Academic', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 5, name: 'History of the Roman Empire', category: 'Academic', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 6, name: 'Introduction to Organic Chemistry', category: 'Academic', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 7, name: 'Biology QB Bank - Vol 1', category: 'QB Bank', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 8, name: 'Physics QB Bank - Mechanics', category: 'QB Bank', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 9, name: 'Math QB Bank - Algebra', category: 'QB Bank', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 10, name: 'Chemistry QB Bank - Stoichiometry', category: 'QB Bank', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 11, name: 'Computer Science QB Bank - Networking', category: 'QB Bank', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 12, name: 'Economics QB Bank - Microeconomics', category: 'QB Bank', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 13, name: 'World History QB Bank - Renaissance', category: 'QB Bank', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 14, name: 'English Literature QB Bank', category: 'QB Bank', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 15, name: 'Chemistry Concept Book - Vol 1', category: 'Concept Book', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 16, name: 'Math Concept Book - Calculus', category: 'Concept Book', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 17, name: 'Biology Concept Book - Cell Biology', category: 'Concept Book', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 18, name: 'Physics Concept Book - Electromagnetism', category: 'Concept Book', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 19, name: 'Computer Science Concept Book - Algorithms', category: 'Concept Book', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' },
+            { id: 20, name: 'History Concept Book - American Revolution', category: 'Concept Book', url: 'https://mozilla.github.io/pdf.js/web/compressed.pdf', thumbnail: 'https://placehold.co/100x140/b3e5fc/01579b?text=Document' }
+        ];
+
+        // State to track the current view: 'home', 'login', 'adminHome', 'adminUpload', 'adminManage'
+        let currentView = 'home';
+        let searchQuery = '';
+        let currentCategory = 'All';
+        const defaultThumbnail = 'https://placehold.co/100x140/b3e5fc/01579b?text=Document';
+
+
+        // --- Helper Functions ---
+        const getPdfsByCategory = (filteredPdfs) => {
+            const categories = { 'All': [] };
+            filteredPdfs.forEach(pdf => {
+                if (!categories[pdf.category]) {
+                    categories[pdf.category] = [];
+                }
+                categories[pdf.category].push(pdf);
+            });
+            return categories;
+        };
+        
+        const showModal = (message) => {
+            const modal = document.getElementById('message-modal');
+            const modalContent = document.getElementById('modal-content');
+            modalContent.textContent = message;
+            modal.classList.remove('hidden');
+        };
+
+        const hideModal = () => {
+            const modal = document.getElementById('message-modal');
+            modal.classList.add('hidden');
+        };
+        
+        // Function to delete a PDF by ID
+        const deletePdf = (pdfId) => {
+            pdfs = pdfs.filter(pdf => pdf.id !== pdfId);
+            showModal('PDF deleted successfully!');
+            renderApp(); // Re-render the admin manage view
+        };
+
+        // --- View Rendering Functions ---
+
+        // Renders the home/download page
+        const renderHomeView = () => {
+            const container = document.getElementById('app-container');
+            container.innerHTML = '';
+            
+            // Filter PDFs based on search query and category
+            const filteredPdfs = pdfs.filter(pdf => {
+                const matchesSearch = pdf.name.toLowerCase().includes(searchQuery.toLowerCase());
+                const matchesCategory = currentCategory === 'All' || pdf.category === currentCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            const categories = getPdfsByCategory(pdfs);
+            const categoryButtonsHtml = Object.keys(categories).map(category => `
+                <button data-category="${category}" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition duration-300 ${currentCategory === category ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white'}">
+                    ${category}
+                </button>
+            `).join('');
+
+            const categoriesHtml = Object.keys(getPdfsByCategory(filteredPdfs)).map(category => {
+                if (category === 'All') return ''; // Don't render "All" as a category section
+                const pdfListHtml = getPdfsByCategory(filteredPdfs)[category].map(pdf => `
+                    <li class="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-xl transition duration-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-4">
+                            <!-- Thumbnail Image -->
+                            <img src="${pdf.thumbnail}" alt="PDF thumbnail" class="w-10 h-14 rounded-md object-cover border-2 border-gray-300 dark:border-gray-600">
+                            <span class="text-lg text-gray-800 dark:text-gray-200 font-medium">
+                                ${pdf.name}
+                            </span>
+                        </div>
+                        <a href="${pdf.url}" download class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-full shadow-md hover:bg-indigo-700 transition duration-300">
+                            Download
+                        </a>
+                    </li>
+                `).join('');
+
+                return `
+                    <div class="card space-y-4">
+                        <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">${category} Documents</h2>
+                        <ul class="space-y-2">
+                            ${pdfListHtml}
+                        </ul>
+                    </div>
+                `;
+            }).join('');
+            
+            const homeHtml = `
+                <div class="flex flex-col md:flex-row gap-4 mb-8">
+                    <div class="relative w-full md:w-2/3">
+                        <input type="text" id="search-input" value="${searchQuery}" placeholder="Search for documents..." class="w-full pl-12 pr-4 py-3 rounded-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 transition-all duration-300" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
+                    <div class="flex-grow flex flex-wrap gap-2 justify-center md:justify-end items-center">
+                        ${categoryButtonsHtml}
+                    </div>
+                </div>
+                ${categoriesHtml || `<div class="text-center text-gray-500 dark:text-gray-400 py-10">No documents found matching your criteria.</div>`}
+
+                <!-- New section added at the bottom of the home view -->
+                <div class="card mt-8 space-y-4">
+                    <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">Explore More</h2>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        Can't find what you're looking for? Check out our other resources or submit a request! We are constantly updating our library with new documents and materials.
+                    </p>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <button class="flex-1 bg-purple-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-purple-700 transition duration-300">
+                            Request a Document
+                        </button>
+                        <button class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-300 dark:hover:bg-gray-600 transition duration-300">
+                            View All Categories
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = homeHtml;
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderApp();
+            });
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    currentCategory = e.target.dataset.category;
+                    renderApp();
+                });
+            });
+            
+            document.getElementById('admin-login-link').addEventListener('click', () => {
+                currentView = 'login';
+                renderApp();
+            });
+        };
+
+        // Renders the login page for the admin
+        const renderLoginView = () => {
+            const container = document.getElementById('app-container');
+            container.innerHTML = `
+                <div class="card max-w-md mx-auto space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">Admin Login</h2>
+                        <button id="home-link" class="text-sm text-gray-500 dark:text-gray-400 hover:underline">Back to Home</button>
+                    </div>
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-gray-600 dark:text-gray-300">Username</label>
+                            <input type="text" id="username" name="username" class="mt-1 block w-full p-3 rounded-md bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-white focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-600 dark:text-gray-300">Password</label>
+                            <input type="password" id="password" name="password" class="mt-1 block w-full p-3 rounded-md bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-white focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg shadow-md hover:bg-indigo-700 transition duration-300">
+                            Login
+                        </button>
+                    </form>
+                    <div id="login-error-message" class="text-red-600 dark:text-red-400 text-center hidden">Invalid username or password.</div>
+                </div>
+            `;
+            
+            document.getElementById('home-link').addEventListener('click', () => {
+                currentView = 'home';
+                renderApp();
+            });
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if (username === 'rocky' && password === 'lysinvin007=') {
+                    currentView = 'adminHome';
+                    renderApp(); 
+                } else {
+                    document.getElementById('login-error-message').classList.remove('hidden');
+                }
+            });
+        };
+        
+        // Renders the new admin home/dashboard view
+        const renderAdminHomeView = () => {
+            const container = document.getElementById('app-container');
+            container.innerHTML = `
+                <div class="card max-w-md mx-auto space-y-6 text-center">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">Admin Dashboard</h2>
+                        <button id="logout-btn" class="bg-red-600 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-red-700 transition duration-300">
+                            Logout
+                        </button>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300">Welcome, Rocky! What would you like to do?</p>
+                    <div class="space-y-4">
+                        <button id="upload-link" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                            Upload New PDF
+                        </button>
+                        <button id="manage-link" class="w-full bg-yellow-600 text-white font-bold py-3 rounded-lg shadow-md hover:bg-yellow-700 transition duration-300">
+                            Manage PDFs
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('upload-link').addEventListener('click', () => {
+                currentView = 'adminUpload';
+                renderApp();
+            });
+            document.getElementById('manage-link').addEventListener('click', () => {
+                currentView = 'adminManage';
+                renderApp();
+            });
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                currentView = 'home';
+                renderApp();
+            });
+        };
+
+        // Renders the admin upload page
+        const renderAdminUploadView = () => {
+            const container = document.getElementById('app-container');
+            container.innerHTML = '';
+
+            const adminUploadHtml = `
+                <div class="flex justify-between items-center mb-6">
+                    <button id="admin-home-link" class="text-sm text-gray-500 dark:text-gray-400 hover:underline">Back to Admin Home</button>
+                    <button id="logout-btn" class="bg-red-600 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-red-700 transition duration-300">
+                        Logout
+                    </button>
+                </div>
+                <div class="card space-y-6">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">Upload a PDF</h3>
+                    <form id="upload-form" class="space-y-4">
+                        <div>
+                            <label for="pdf-file" class="block text-sm font-medium text-gray-600 dark:text-gray-300">Choose PDF File:</label>
+                            <input type="file" id="pdf-file" name="pdf-file" accept="application/pdf" class="mt-1 block w-full text-sm text-gray-500 dark:text-gray-400
+                                file:mr-4 file:py-2 file:px-4
+                                file:rounded-full file:border-0
+                                file:text-sm file:font-semibold
+                                file:bg-violet-50 file:text-violet-700
+                                dark:file:bg-violet-900 dark:file:text-violet-300
+                                hover:file:bg-violet-100 dark:hover:file:bg-violet-800" required/>
+                        </div>
+                        <div>
+                            <label for="pdf-category" class="block text-sm font-medium text-gray-600 dark:text-gray-300">Select Category:</label>
+                            <select id="pdf-category" name="pdf-category" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                                <option>Academic</option>
+                                <option>QB Bank</option>
+                                <option>Concept Book</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pdf-thumbnail-file" class="block text-sm font-medium text-gray-600 dark:text-gray-300">Choose Image File (Optional):</label>
+                            <input type="file" id="pdf-thumbnail-file" name="pdf-thumbnail-file" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 dark:text-gray-400
+                                file:mr-4 file:py-2 file:px-4
+                                file:rounded-full file:border-0
+                                file:text-sm file:font-semibold
+                                file:bg-violet-50 file:text-violet-700
+                                dark:file:bg-violet-900 dark:file:text-violet-300
+                                hover:file:bg-violet-100 dark:hover:file:bg-violet-800"/>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                            Upload PDF
+                        </button>
+                    </form>
+                    <div id="upload-message" class="text-green-600 dark:text-green-400 text-center hidden"></div>
+                </div>
+            `;
+            container.innerHTML = adminUploadHtml;
+            
+            document.getElementById('admin-home-link').addEventListener('click', () => {
+                currentView = 'adminHome';
+                renderApp();
+            });
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                currentView = 'home';
+                renderApp();
+            });
+
+            const uploadForm = document.getElementById('upload-form');
+            uploadForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('pdf-file');
+                const categoryInput = document.getElementById('pdf-category');
+                const thumbnailFileInput = document.getElementById('pdf-thumbnail-file');
+                
+                const file = fileInput.files[0];
+                const category = categoryInput.value;
+                const thumbnailFile = thumbnailFileInput.files[0];
+
+                if (file) {
+                    console.log('Simulating PDF upload:');
+                    console.log('File Name:', file.name);
+                    console.log('File Type:', file.type);
+                    console.log('Category:', category);
+
+                    const mockUrl = URL.createObjectURL(file);
+                    const thumbnail = thumbnailFile ? URL.createObjectURL(thumbnailFile) : defaultThumbnail;
+
+                    pdfs.push({
+                        id: Date.now(), 
+                        name: file.name,
+                        category: category,
+                        url: mockUrl,
+                        thumbnail: thumbnail
+                    });
+
+                    uploadForm.reset();
+                    showModal('Simulated upload successful!');
+                } else {
+                    showModal('Please select a PDF file to upload.');
+                }
+            });
+        };
+
+        // Renders the admin manage PDF page
+        const renderAdminManageView = () => {
+            const container = document.getElementById('app-container');
+            container.innerHTML = '';
+            
+            const pdfListHtml = pdfs.map(pdf => `
+                <li class="flex flex-col md:flex-row items-start md:items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-xl transition duration-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center gap-4 mb-4 md:mb-0">
+                        <img src="${pdf.thumbnail}" alt="PDF thumbnail" class="w-10 h-14 rounded-md object-cover border-2 border-gray-300 dark:border-gray-600">
+                        <div>
+                            <span class="block text-lg text-gray-800 dark:text-gray-200 font-medium">
+                                ${pdf.name}
+                            </span>
+                            <span class="block text-sm text-gray-500 dark:text-gray-400">
+                                Category: ${pdf.category}
+                            </span>
+                        </div>
+                    </div>
+                    <button data-id="${pdf.id}" class="delete-btn px-6 py-2 bg-red-600 text-white font-bold rounded-full shadow-md hover:bg-red-700 transition duration-300 w-full md:w-auto">
+                        Delete
+                    </button>
+                </li>
+            `).join('');
+
+            const adminManageHtml = `
+                <div class="flex justify-between items-center mb-6">
+                    <button id="admin-home-link" class="text-sm text-gray-500 dark:text-gray-400 hover:underline">Back to Admin Home</button>
+                    <button id="logout-btn" class="bg-red-600 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-red-700 transition duration-300">
+                        Logout
+                    </button>
+                </div>
+                <div class="card space-y-6">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">Manage Uploaded PDFs</h3>
+                    <ul class="space-y-2">
+                        ${pdfListHtml.length > 0 ? pdfListHtml : '<div class="text-center text-gray-500 dark:text-gray-400 py-4">No PDFs have been uploaded yet.</div>'}
+                    </ul>
+                </div>
+            `;
+            container.innerHTML = adminManageHtml;
+            
+            document.getElementById('admin-home-link').addEventListener('click', () => {
+                currentView = 'adminHome';
+                renderApp();
+            });
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                currentView = 'home';
+                renderApp();
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const pdfId = parseInt(e.target.dataset.id, 10);
+                    deletePdf(pdfId);
+                });
+            });
+        };
+
+        // Main function to render the correct view based on the state
+        const renderApp = () => {
+            document.getElementById('modal-close-btn').addEventListener('click', hideModal);
+            
+            switch (currentView) {
+                case 'home':
+                    renderHomeView();
+                    break;
+                case 'login':
+                    renderLoginView();
+                    break;
+                case 'adminHome':
+                    renderAdminHomeView();
+                    break;
+                case 'adminUpload':
+                    renderAdminUploadView();
+                    break;
+                case 'adminManage':
+                    renderAdminManageView();
+                    break;
+                default:
+                    renderHomeView(); // Fallback to home view
+            }
+        };
+
+        // Theme switching logic
+        const themeRoot = document.getElementById('theme-root');
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        
+        // Function to set the theme
+        const setTheme = (theme) => {
+            if (theme === 'dark') {
+                themeRoot.classList.add('dark');
+            } else {
+                themeRoot.classList.remove('dark');
+            }
+            localStorage.setItem('theme', theme);
+        };
+
+        // Check for saved theme preference on initial load
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            setTheme(savedTheme);
+        } else {
+            // Default to light theme
+            setTheme('light');
+        }
+
+        // Event listener for the theme toggle button
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = themeRoot.classList.contains('dark') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
+            renderApp(); // Re-render to apply new theme styles to dynamic content
+        });
+
+        // Initial render on page load
+        renderApp();
+    </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
